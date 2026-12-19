@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+world_bank_data_2025*.csv
+covid_2020_2022.csv.gz
+provenance_covid.json
+donnees_projet_2018_2022.csv
+donnees_projet_avec_groupes.csv
+profils_economiques_pays.csv

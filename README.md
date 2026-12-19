@@ -1,39 +1,77 @@
-# covid-economic-trajectories-dashboard
 # COVID-19 and Economic Trajectories: Interactive Dashboard
 
+**SDS 3786 course project · University of Ottawa**  
+Authors: Oumar Laouan and Gabka Sobdibé Pebah.
 
-# COVID-19 and Economic Trajectories: Interactive Dashboard
+An interactive Python dashboard exploring economic conditions across countries and territories before and during COVID-19 (2018–2022). The analysis compares GDP growth, unemployment and inflation against a 2018–2019 baseline and explores their associations with reported health indicators. The notebook and dashboard interface are in French.
 
-Course project for SDS 3786, University of Ottawa, by Oumar Laouan and Gabka Sobdibé Pebah.
+## Dashboard features
 
-## Summary
-An interactive dashboard that compares how economic trajectories differed across 217 countries and territories before and during the pandemic (2018–2022). It is aimed at economics students and analysts.
+- Economic trends and departures from the pre-pandemic baseline
+- Interactive world map and country rankings
+- Reported deaths per million versus GDP growth
+- Economic profiles from K-means clustering
+- Continental distributions and a detailed table with CSV export
+- Global continent, country and cluster filters; separate local panel controls
 
-## Features
-Eight panels:
-1. Economic evolution over time
-2. Deviations from the 2018–2019 baseline
-3. World map of indicators
-4. Health and economy (reported deaths per million vs GDP growth)
-5. Country rankings
-6. Economic profiles (K-means groups)
-7. Distributions by continent
-8. Detailed data table with CSV export
+## Statistical workflow
 
-Global filters: continent, country, economic group. Local filters: year, indicator and panel options.
+1. Clean economic indicators and harmonize country identifiers with ISO/OWID codes.
+2. Aggregate daily COVID-19 observations to annual measures. Preserve missing values and apply a 90% availability threshold to relevant indicators; this threshold measures availability in the source, not completeness of real-world reporting.
+3. Join country-year observations, validate uniqueness and perform exploratory analysis, including Spearman rank correlations.
+4. Construct six economic features from the changes in GDP growth, unemployment and inflation in 2020 and 2022 relative to the mean of 2018–2019. Apply a signed log transformation and standardization.
+5. Compare K-means solutions for k = 2–6 using silhouette scores; assess initialization sensitivity via the adjusted Rand index (ARI).
 
-## Findings and limits
-- Spearman correlation of -0.349 between reported deaths per million and GDP growth in 2020 (205 countries). This is an association, not proof of causation.
-- 161 countries grouped into three clusters with K-means. Silhouette ≈ 0.178 means weak separation, so the groups are exploratory.
-- Missing data and incomplete reporting limit some comparisons.
+## Results from the original notebook
 
-## Data
-https://www.kaggle.com/datasets/tanishksharma9905/global-economic-indicators-20102025
-https://github.com/owid/covid-19-data
+| Measure | Result |
+| --- | ---: |
+| Countries and territories | 217 |
+| Country-year records | 1,085 |
+| Complete country profiles available for clustering | 161 |
+| Selected exploratory number of clusters | 3 |
+| Cluster sizes | 81, 8, 72 |
+| Silhouette score | 0.178 |
+| ARI across initializations (minimum / median) | 0.389 / 1.000 |
+| 2020 Spearman correlation: deaths per million vs GDP growth | -0.349 (n = 205) |
 
-## Built with
-google colab (jupyter notebook)
+The low silhouette and variable initialization stability suggest weakly separated, exploratory groups. Correlations describe associations, not causal effects. Missing data and differences in reporting affect cross-country comparisons. These figures are from the original course notebook's saved outputs; the refactored local workflow was syntax-checked but has not been rerun against the original datasets. A newer OWID snapshot may yield different results.
 
-## How to run
-1. open google collab add the two files 
-2. Run all the cells 
+## Repository structure
+
+```text
+covid19_dashboard.ipynb   Data preparation, exploration and clustering
+app.py                    Standalone interactive Panel application
+requirements.txt          Python dependencies
+.gitignore                Excludes raw data, generated tables and caches
+```
+
+## Data and reproducibility
+
+- Economic indicators: [Global Economic Indicators (2010–2025)](https://www.kaggle.com/datasets/tanishksharma9905/global-economic-indicators-20102025). Download the project's economic CSV and place exactly one file matching `world_bank_data_2025*.csv` in the repository root. A different version or schema may require adaptation. The cleaned column names required are `country_id`, `country_name`, `year`, `gdp_growth_annual`, `inflation_cpi`, `unemployment_rate`, `gdp_per_capita_current_usd`.
+- COVID-19: [Our World in Data](https://github.com/owid/covid-19-data). The notebook downloads the [compact dataset](https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv), filters 2020–2022 and caches it locally. It records provenance in `provenance_covid.json`. Keep a verified original cache if exact replication is required; the live URL may change.
+
+Source data and generated datasets are not redistributed here. Consult each source's terms for reuse.
+
+## Run locally
+
+From the repository root, using a compatible Python 3 environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
+jupyter lab
+```
+
+Open `covid19_dashboard.ipynb` and run all cells in order, with the economic CSV available. The notebook generates `donnees_projet_avec_groupes.csv` for the dashboard. Once preprocessing is finished, open a second terminal in the repository root with the same virtual environment active:
+
+```bash
+panel serve app.py --show
+```
+
+The interactive dashboard opens in your browser. Each server session creates its own widgets and callbacks.
+
+## Technologies
+
+Python · pandas · NumPy · SciPy · scikit-learn · Matplotlib · seaborn · Panel · Plotly · Jupyter
