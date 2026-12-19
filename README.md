@@ -49,7 +49,11 @@ requirements.txt          Python dependencies
 ## Data and reproducibility
 
 - Economic indicators: [Global Economic Indicators (2010–2025)](https://www.kaggle.com/datasets/tanishksharma9905/global-economic-indicators-20102025). Download the project's economic CSV and place exactly one file matching `world_bank_data_2025*.csv` in the repository root. A different version or schema may require adaptation. The cleaned column names required are `country_id`, `country_name`, `year`, `gdp_growth_annual`, `inflation_cpi`, `unemployment_rate`, `gdp_per_capita_current_usd`.
-- COVID-19: [Our World in Data](https://github.com/owid/covid-19-data). The notebook downloads the [compact dataset](https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv), filters 2020–2022 and caches it locally. It records provenance in `provenance_covid.json`. Keep a verified original cache if exact replication is required; the live URL may change.
+- COVID-19: [Our World in Data](https://github.com/owid/covid-19-data). The notebook first reuses a local cache, then checks for `COVID-19.csv` in the repository root. If neither exists, it downloads the [compact dataset](https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv), filters 2020–2022 and caches it locally. It records provenance in `provenance_covid.json` (including a SHA-256 checksum when using a local CSV). To switch data sources, remove or archive the existing cache before rerunning this cell. Keep a verified original cache if exact replication is required; the live URL may change.
+
+The supplied `COVID-19.csv` snapshot was validated: 617,667 rows across 2020–2026; 282,237 rows for 2020–2022, 239 distinct country/territory codes, and 715 annual country-year records, matching the corresponding saved notebook counts. No duplicate country-date or country-code/date records were found in the relevant subset. Full-data results remain unverified without the economic CSV.
+
+SHA-256 of the supplied COVID snapshot: `7481c676492771e8425b118eaa983e987dd7312989ddcf7c67de09e635c53abc`.
 
 Source data and generated datasets are not redistributed here. Consult each source's terms for reuse.
 
